@@ -237,6 +237,34 @@
             bottom: 8px;
             right: 8px;
         }
+
+        #ad-window {
+            position: fixed;
+            top: 360px;
+            left: 0;
+            width: 320px;
+            height: 140px;
+        }
+
+        #ad-window > .window-body {
+            display: flex;
+            flex-direction: column;
+            align-items: start;
+            justify-content: start;
+        }
+
+        #ad-progress-bar {
+            width: calc(100% - 4px);
+            margin-top: 8px;
+        }
+
+        #ad-progress-bar .progress-indicator {
+            height: 16px;
+        }
+
+        #ad-remaining-time-text {
+            margin-top: 8px;
+        }
     </style>
     <script src="./scripts/reconnecting-websocket.js"></script>
     <script src="./scripts/zunderstream-base.js"></script>
@@ -323,6 +351,28 @@
             <div id="dialup-buttons">
                 <button>Cancel</button>
             </div>
+        </div>
+    </div>
+
+    <div id="ad-window" class="window hidden">
+        <div id="title-bar" class="title-bar">
+            <div class="title-bar-wrapper">
+                <div class="title-bar-text">
+                    <span id="alert-title">Running Ad Break...</span>
+                </div>
+            </div>
+            <div class="title-bar-controls">
+                <button aria-label="Close"></button>
+            </div>
+        </div>
+        <div class="window-body">
+            <img src="./images/win98/file-copy.gif" style="max-height: 60px;" />
+            <div id="ad-progress-bar">
+                <div class="progress-indicator segmented">
+                    <div id="ad-progress-indicator-bar" class="progress-indicator-bar" style="width: 0%"></div>
+                </div>
+            </div>
+            <div id="ad-remaining-time-text">60 seconds remaining</div>
         </div>
     </div>
 
@@ -501,6 +551,53 @@
             setElementContents("dialup-text", text);
         }
 
+        function updateAdTimerText(time) {
+            let timeText = "";
+            const minutes = time / 60;
+
+            if (minutes >= 1) {
+                const roundedMinutes = Math.round(minutes);
+                timeText = `${roundedMinutes} minute${roundedMinutes >= 2 ? "s" : ""} remaining`;
+            } else if (time <= 60 && time > 30) {
+                timeText = "60 seconds remaining";
+            } else if (time <= 30 && time > 15) {
+                timeText = "30 seconds remaining";
+            } else if (time <= 15 && time > 10) {
+                timeText = "15 seconds remaining";
+            } else if (time <= 10 && time > 5) {
+                timeText = "10 seconds remaining";
+            } else {
+                timeText = "5 seconds remaining";
+            }
+
+            setElementText("ad-remaining-time-text", timeText);
+        }
+
+        function showAdTimer(time) {
+            let remainingTime = time;
+
+            updateAdTimerText(remainingTime);
+            removeClassFromElement("ad-window", "hidden");
+
+            const adTimer = setInterval(() => {
+                remainingTime--;
+
+                if (remainingTime <= 0) {
+                    clearInterval(adTimer);
+                    setElementStyleProperty("ad-progress-indicator-bar", "width", `100%`);
+                    setElementText("ad-remaining-time-text", "Ad break complete");
+
+                    setTimeout(() => {
+                        addClassToElement("ad-window", "hidden");
+                    }, 2000);
+                } else {
+                    const newWidth = Math.trunc(((time - remainingTime) / time) * 100);
+                    setElementStyleProperty("ad-progress-indicator-bar", "width", `${newWidth}%`);
+                    updateAdTimerText(remainingTime);
+                }
+            }, 1000);
+        }
+
         document.addEventListener("DOMContentLoaded", async () => {
             updateClock();
             refreshLowerThird(await getStreamTitle());
@@ -537,6 +634,10 @@
             zunderstreamEvents.on(zunderstreamWin98SetDialupTextEventName, (data) => {
                 setDialupText(data.text);
             });
+
+            zunderstreamEvents.on(adBreakStartedEventName, (data) => {
+                showAdTimer(data.duration);
+            })
         });
     </script>
 </body>

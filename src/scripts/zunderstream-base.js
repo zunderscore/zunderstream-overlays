@@ -88,6 +88,8 @@ const zunderstreamTpirContestantsUpdatedEventName = "zunderstream:tpir-contestan
 const chatMessageEventName = "zunderstream:chat-message";
 const chatMessageDeletedEventName = "zunderstream:chat-message-deleted";
 
+const adBreakStartedEventName = "zunderstream:ad-break-started";
+
 const customAlertEventName = "zunderstream:custom-alert";
 
 const zunderstreamDosBootEventName = "zunderstream:bootdos";

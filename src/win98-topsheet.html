@@ -128,14 +128,14 @@
             text-align: right;
         }
 
-        #alert-popup {
+        .alert-popup {
             position: fixed;
             width: 500px;
             height: 200px;
             z-index: 100000;
         }
 
-        #alert-content-container {
+        .alert-content-container {
             width: 100%;
             height: calc(100% - 22px);
             margin-top: 2px;
@@ -143,7 +143,7 @@
             box-shadow: inset -1px -1px #fff, inset 1px 1px #0a0a0a, inset -2px -2px #dfdfdf, inset 2px 2px grey;
         }
 
-        #alert-content {
+        .alert-content {
             position: absolute;
             top: 27px;
             bottom: 5px;
@@ -157,18 +157,18 @@
             align-items: center;
         }
 
-        #alert-content a {
+        .alert-content a {
             text-decoration: underline;
         }
 
-        #alert-image {
+        .alert-image {
             max-height: 100px;
             max-width: 100px;
             width: 100px;
             margin-right: 16px;
         }
 
-        #alert-text > .small {
+        .alert-text > .small {
             font-size: 14px;
         }
 
@@ -221,6 +221,7 @@
             left: 330px;
             width: 300px;
             height: 100px;
+            z-index: 100001;
         }
 
         #dialup-window .window-body {
@@ -308,27 +309,6 @@
         </div>
     </div>
 
-    <div id="alert-popup" class="window hidden">
-        <div id="title-bar" class="title-bar">
-            <div class="title-bar-wrapper">
-                <div class="title-bar-text">
-                    <span id="alert-title">ALERT</span>
-                </div>
-            </div>
-            <div class="title-bar-controls">
-                <button aria-label="Close"></button>
-            </div>
-        </div>
-        <div id="alert-content-container">
-            <div id="alert-content">
-                <div>
-                    <img id="alert-image" />
-                </div>
-                <div id="alert-text"></div>
-            </div>
-        </div>
-    </div>
-
     <div id="dialup-window" class="window hidden">
         <div id="title-bar" class="title-bar">
             <div class="title-bar-wrapper">
@@ -355,10 +335,10 @@
     </div>
 
     <div id="ad-window" class="window hidden">
-        <div id="title-bar" class="title-bar">
+        <div class="title-bar">
             <div class="title-bar-wrapper">
                 <div class="title-bar-text">
-                    <span id="alert-title">Running Ad Break...</span>
+                    <span>Running Ad Break...</span>
                 </div>
             </div>
             <div class="title-bar-controls">
@@ -517,21 +497,70 @@
         function showPopup(popupData) {
             const id = new Date().getTime();
 
-            setElementStyleProperty("alert-popup", "top", `${Math.floor(Math.random() * 320)}px`);
-            setElementStyleProperty("alert-popup", "left", `${Math.floor(Math.random() * 440)}px`);
+            const top = Math.floor(Math.random() * 320);
+            const left = Math.floor(Math.random() * 440);
 
-            setElementText("alert-title", popupData.title);
-            setElementContents("alert-text", popupData.message);
-            setImageSource("alert-image", popupData.image);
+            // Create root window
+            const alertWindow = document.createElement("div");
+            alertWindow.id = `alert-${id}`;
+            alertWindow.classList.add("alert-popup", "window");
+            alertWindow.style.top = `${top}px`;
+            alertWindow.style.left = `${left}px`;
 
-            const colorScheme = Math.floor(Math.random() * 6);
-            addClassToElement("alert-content", `alert-colors-${colorScheme}`);
+            // Create root title bar
+            const alertWindowTitleBar = document.createElement("div");
+            alertWindowTitleBar.classList.add("title-bar");
 
+            // Then the wrapper element
+            const alertWindowTitleBarWrapper = document.createElement("div");
+            alertWindowTitleBarWrapper.classList.add("title-bar-wrapper");
+
+            // Then the title
+            const alertWindowTitleBarText = document.createElement("div");
+            alertWindowTitleBarText.classList.add("title-bar-text");
+            alertWindowTitleBarText.innerText = popupData.title;
+
+            alertWindowTitleBarWrapper.appendChild(alertWindowTitleBarText);
+
+            // Now the button(s)
+            const alertWindowTitleBarControls = document.createElement("div");
+            alertWindowTitleBarControls.classList.add("title-bar-controls");
+
+            const alertWindowCloseButton = document.createElement("button");
+            alertWindowCloseButton.ariaLabel = "Close";
+
+            alertWindowTitleBarControls.appendChild(alertWindowCloseButton);
+
+            alertWindowTitleBar.appendChild(alertWindowTitleBarWrapper);
+            alertWindowTitleBar.appendChild(alertWindowTitleBarControls);
+
+            // And now, the contents
+            const alertWindowContentContainer = document.createElement("div");
+            alertWindowContentContainer.classList.add("content-container");
+
+            const alertWindowContent = document.createElement("div");
+            const colorScheme = Math.floor(Math.random() * 5) + 1;
+            alertWindowContent.classList.add("alert-content", `alert-colors-${colorScheme}`);
             if (popupData.animated === true || popupData.animated === "true") {
-                addClassToElement("alert-content", "animated");
+                alertWindowContent.classList.add("animated");
             }
 
-            removeClassFromElement("alert-popup", "hidden");
+            const alertWindowImageContainer = document.createElement("img");
+            alertWindowImageContainer.classList.add("alert-image");
+            alertWindowImageContainer.src = popupData.image;
+
+            const alertWindowText = document.createElement("div");
+            alertWindowText.innerHTML = popupData.message;
+
+            alertWindowContent.appendChild(alertWindowImageContainer);
+            alertWindowContent.appendChild(alertWindowText);
+
+            alertWindowContentContainer.appendChild(alertWindowContent);
+
+            alertWindow.appendChild(alertWindowTitleBar);
+            alertWindow.appendChild(alertWindowContentContainer);
+
+            document.getElementsByTagName("body")[0].appendChild(alertWindow);
 
             openWindow({
                 id: id,
@@ -540,10 +569,8 @@
             });
 
             setTimeout(() => {
+                document.getElementById(`alert-${id}`).remove();
                 closeWindow(id);
-                addClassToElement("alert-popup", "hidden");
-                removeClassFromElement("alert-popup", `alert-colors-${colorScheme}`);
-                removeClassFromElement("alert-content", "animated");
             }, (popupData?.duration ?? 5) * 1000);
         }
 
@@ -589,6 +616,7 @@
 
                     setTimeout(() => {
                         addClassToElement("ad-window", "hidden");
+                        setElementStyleProperty("ad-progress-indicator-bar", "width", `0%`);
                     }, 2000);
                 } else {
                     const newWidth = Math.trunc(((time - remainingTime) / time) * 100);

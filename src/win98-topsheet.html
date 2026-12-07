@@ -547,14 +547,26 @@
                 alertWindowContent.classList.add("animated");
             }
 
-            const alertWindowImageContainer = document.createElement("img");
-            alertWindowImageContainer.classList.add("alert-image");
-            alertWindowImageContainer.src = popupData.image;
+            if (!!popupData.image?.length) {
+                const alertWindowImageContainer = document.createElement("img");
+                alertWindowImageContainer.classList.add("alert-image");
+                alertWindowImageContainer.src = popupData.image;
+
+                alertWindowContent.appendChild(alertWindowImageContainer);
+            }
 
             const alertWindowText = document.createElement("div");
+            alertWindowText.classList.add("alert-text");
             alertWindowText.innerHTML = popupData.message;
 
-            alertWindowContent.appendChild(alertWindowImageContainer);
+            if (!!popupData.userMessage?.length) {
+                const alertWindowSmallText = document.createElement("div");
+                alertWindowSmallText.classList.add("small");
+                alertWindowSmallText.innerText = popupData.userMessage;
+
+                alertWindowText.appendChild(alertWindowSmallText);
+            }
+
             alertWindowContent.appendChild(alertWindowText);
 
             alertWindowContentContainer.appendChild(alertWindowContent);

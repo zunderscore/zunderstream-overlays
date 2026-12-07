@@ -1,3 +1,5 @@
+@import url(./shared.css);
+
 @font-face {
     font-family: IBM-VGA;
     src: url(../resources/Web437_IBM_VGA_8x16.woff);
@@ -38,11 +40,6 @@ body {
     font-family: IBM-VGA;
     font-size: 40px;
     line-height: 40px;
-}
-
-.hide {
-    display: none;
-    visibility: hidden;
 }
 
 @keyframes cursorBlink {

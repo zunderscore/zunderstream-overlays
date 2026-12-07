@@ -15,7 +15,7 @@
 </head>
 
 <body>
-    <div>Z:\&gt;<span id="prompt"></span><span id="post-prompt" class="hide"><br />Changing scene...</span><span class="cursor-blink">_</span></div>
+    <div>Z:\&gt;<span id="prompt"></span><span id="post-prompt" class="hidden"><br />Changing scene...</span><span class="cursor-blink">_</span></div>
 
     <script type="text/javascript">
         const SCENE_CHANGE_TEXT = "OBS.EXE /CHANGESCENE";
@@ -32,7 +32,7 @@
                     if (currentChar >= SCENE_CHANGE_TEXT.length) {
                         clearInterval(timer);
                         setTimeout(() => {
-                            document.getElementById("post-prompt").classList.remove("hide");
+                            document.getElementById("post-prompt").classList.remove("hidden");
                         }, 250);
                     }
                 }, 25);

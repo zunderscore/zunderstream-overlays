@@ -55,7 +55,7 @@
             right: 0;
         }
 
-        #bios-logo>img {
+        #bios-logo > img {
             height: 200px;
         }
 
@@ -65,7 +65,7 @@
             left: 8px;
         }
 
-        #bios-mini-logo>img {
+        #bios-mini-logo > img {
             height: 80px;
         }
 
@@ -216,10 +216,10 @@
         <div id="preboot-border-left">&#x2551;</div>
         <div id="preboot-border-right">&#x2551;</div>
         <div id="preboot-border-bottom"></div>
-        <div id="waiting-text">Waiting to boot stream...<span id="powering-on" class="hide">&nbsp;Powering on now!</span><span class="cursor-blink">_</span></div>
+        <div id="waiting-text">Waiting to boot stream...<span id="powering-on" class="hidden">&nbsp;Powering on now!</span><span class="cursor-blink">_</span></div>
     </div>
 
-    <div id="bios-post" class="hide">
+    <div id="bios-post" class="hidden">
         <div id="bios-logo"><img src="./images/z_icon.png"></div>
         <div id="bios-mini-logo"><img src="./images/retro/icebear.png"></div>
         <div id="bios-post-header">
@@ -228,13 +228,13 @@
             AMD BIOS for zunderstream F1a<br /><br />
             Main Processor : AMD Ryzen 9 3900X 12-Core Processor, 3801 Mhz<br />
             Memory Testing : <span id="bios-memory-byte-count">0</span>MB OK<br /><br />
-            <span id="bios-memory-speed" class="hide">Memory Runs at Boy Howdy Super Fast Speed</span><br /><br />
-            <span id="bios-storage-details" class="hide">
+            <span id="bios-memory-speed" class="hidden">Memory Runs at Boy Howdy Super Fast Speed</span><br /><br />
+            <span id="bios-storage-details" class="hidden">
                 IDE Channel 1 : LOL LMAOROFL 1TB 1.0<br />
                 IDE Channel 2 : OMG WTFBBQ 2TB 3.05
             </span><br /><br />
-            <span id="bios-detecting-ide-drives" class="hide">
-                Detecting IDE Drives...&nbsp;<span id="bios-storage-scan-done" class="hide">Done!</span>
+            <span id="bios-detecting-ide-drives" class="hidden">
+                Detecting IDE Drives...&nbsp;<span id="bios-storage-scan-done" class="hidden">Done!</span>
             </span>
         </div>
         <div id="bios-post-footer">
@@ -243,9 +243,9 @@
         </div>
     </div>
 
-    <div id="mbr-boot" class="hide"><span id="starting-dos" class="hide"><br />Starting ZNDR-DOS setup...</span><span class="cursor-blink">_</span></div>
+    <div id="mbr-boot" class="hidden"><span id="starting-dos" class="hidden"><br />Starting ZNDR-DOS setup...</span><span class="cursor-blink">_</span></div>
 
-    <div id="dos-setup" class="hide">
+    <div id="dos-setup" class="hidden">
         <div id="dos-setup-title"></div>
         <div id="dos-setup-contents">
             <div id="dos-setup-info-text">
@@ -284,14 +284,14 @@
         function powerOn() {
             const audio = new Audio("./sounds/dos/dos_power_on.mp3");
             audio.play();
-            document.getElementById("powering-on").classList.remove("hide");
+            document.getElementById("powering-on").classList.remove("hidden");
             setTimeout(doBiosPost, 2000);
         }
 
         function doBiosPost() {
-            document.getElementById("initial-waiting").classList.add("hide");
+            document.getElementById("initial-waiting").classList.add("hidden");
             setTimeout(() => {
-                document.getElementById("bios-post").classList.remove("hide");
+                document.getElementById("bios-post").classList.remove("hidden");
 
                 setupBiosFooter();
                 doMemoryTest();
@@ -317,43 +317,43 @@
         }
 
         function showMemorySpeed() {
-            document.getElementById("bios-memory-speed").classList.remove("hide");
+            document.getElementById("bios-memory-speed").classList.remove("hidden");
             setTimeout(showBiosStorageDetails, 2000);
         }
 
         function showBiosStorageDetails() {
-            document.getElementById("bios-storage-details").classList.remove("hide");
+            document.getElementById("bios-storage-details").classList.remove("hidden");
             setTimeout(showIdeDetectingMessage, 1500);
         }
 
         function showIdeDetectingMessage() {
             const audio = new Audio("./sounds/dos/floppy_drive_boot_check.mp3");
             audio.play();
-            document.getElementById("bios-detecting-ide-drives").classList.remove("hide");
+            document.getElementById("bios-detecting-ide-drives").classList.remove("hidden");
             setTimeout(showBiosStorageScanDone, 3000);
         }
 
         function showBiosStorageScanDone() {
             const audio = new Audio("./sounds/dos/pc_bios_post.mp3");
             audio.play();
-            document.getElementById("bios-storage-scan-done").classList.remove("hide");
+            document.getElementById("bios-storage-scan-done").classList.remove("hidden");
             setTimeout(showMbrBoot, 500);
         }
 
         function showMbrBoot() {
-            document.getElementById("bios-post").classList.add("hide");
-            document.getElementById("mbr-boot").classList.remove("hide");
+            document.getElementById("bios-post").classList.add("hidden");
+            document.getElementById("mbr-boot").classList.remove("hidden");
             setTimeout(() => {
-                document.getElementById("starting-dos").classList.remove("hide");
+                document.getElementById("starting-dos").classList.remove("hidden");
             }, 1000);
             setTimeout(showDOSSetup, 3000);
         }
 
         function showDOSSetup() {
-            document.getElementById("mbr-boot").classList.add("hide");
+            document.getElementById("mbr-boot").classList.add("hidden");
 
             setTimeout(() => {
-                document.getElementById("dos-setup").classList.remove("hide");
+                document.getElementById("dos-setup").classList.remove("hidden");
 
                 setTitle();
                 setupProgressBarContainer();

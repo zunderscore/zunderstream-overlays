@@ -37,6 +37,12 @@ body {
     align-items: center;
 }
 
+.title-bar-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
 .title-bar-icon {
     margin: -2px 3px -3px 0;
 }
@@ -58,6 +64,18 @@ body {
     background-size: cover !important;
     background-position: center !important;
     background: #008081;
+}
+
+.window-body.window-flex-column {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    justify-content: start;
+    gap: 8px;
+}
+
+.progress-indicator.standard {
+    height: 16px;
 }
 
 /** OVERRIDES */

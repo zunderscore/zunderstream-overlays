@@ -20,6 +20,18 @@
         #discord-active-desktop img {
             width: 100%;
         }
+
+        #goal-window {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 180px;
+            height: 68px;
+        }
+
+        #goal-progress-bar {
+            width: 100%;
+        }
     </style>
     <script src="./scripts/reconnecting-websocket.js"></script>
     <script src="./scripts/zunderstream-base.js"></script>
@@ -32,9 +44,44 @@
         <img src="./images/win98/voice_header.png">
     </div>
 
+    <div id="goal-window" class="window">
+        <div class="title-bar inactive">
+            <div class="title-bar-wrapper">
+                <div class="title-bar-text">
+                    <span id="goal-window-title">Channel Goal</span>
+                </div>
+            </div>
+        </div>
+        <div class="window-body window-flex-column">
+            <div id="goal-progress-bar">
+                <div class="progress-indicator standard">
+                    <div id="goal-progress-indicator-bar" class="progress-indicator-bar" style="width: 0%"></div>
+                </div>
+            </div>
+            <div id="goal-window-text">No goal currently set</div>
+        </div>
+    </div>
+
     <script type="text/javascript">
         function setDesktopBackground(background) {
             document.getElementById("desktop").style.background = background;
+        }
+
+        function updateGoal(goalData) {
+            if (!!goalData?.goalType?.length) {
+                setElementText("goal-window-title", `Channel ${goalData.goalType} Goal`);
+            } else {
+                setElementText("goal-window-title", `Channel Goal`);
+            }
+
+            if (goalData?.currentValue != null && goalData?.targetValue != null) {
+                const goalPercent = Math.trunc((goalData.currentValue / goalData.targetValue) * 100);
+                setElementStyleProperty("goal-progress-indicator-bar", "width", `${goalPercent}%`);
+                setElementText("goal-window-text", `Goal progress: ${goalData.currentValue}/${goalData.targetValue} (${goalPercent}%)`);
+            } else {
+                setElementStyleProperty("goal-progress-indicator-bar", "width", `0%`);
+                setElementText("goal-window-text", "No goal currently set");
+            }
         }
 
         document.addEventListener("DOMContentLoaded", async () => {
@@ -49,6 +96,11 @@
                     setDesktopBackground(data.value);
                 }
             });
+
+            zunderstreamEvents.on(channelGoalUpdatedEventName, (data) => {
+                removeClassFromElement("goal-window", "hidden");
+                updateGoal(data);
+            })
         });
     </script>
 </body>

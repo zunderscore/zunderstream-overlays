@@ -90,6 +90,8 @@ const chatMessageDeletedEventName = "zunderstream:chat-message-deleted";
 
 const adBreakStartedEventName = "zunderstream:ad-break-started";
 
+const channelGoalUpdatedEventName = "zunderstream:channel-goal-updated";
+
 const customAlertEventName = "zunderstream:custom-alert";
 
 const zunderstreamDosBootEventName = "zunderstream:bootdos";
@@ -103,6 +105,7 @@ const zunderstreamWin98HideDialupWindowEventName = `${WIN98_EVENT_PREFIX}:hide-d
 const zunderstreamWin98SetDialupTextEventName = `${WIN98_EVENT_PREFIX}:set-dialup-text`;
 
 const win98DesktopBackgroundPropertyName = "win98.desktopBackground";
+const win98ShowGoalWindowPropertyName = "win98.showGoalWindow";
 
 // Helper functions
 async function getZunderstreamPropertyValue(property) {

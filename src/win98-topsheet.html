@@ -242,30 +242,14 @@
 
         #ad-window {
             position: fixed;
-            top: 360px;
+            bottom: 32px;
             left: 0;
             width: 320px;
             height: 140px;
         }
 
-        #ad-window > .window-body {
-            display: flex;
-            flex-direction: column;
-            align-items: start;
-            justify-content: start;
-        }
-
         #ad-progress-bar {
             width: calc(100% - 4px);
-            margin-top: 8px;
-        }
-
-        #ad-progress-bar .progress-indicator {
-            height: 16px;
-        }
-
-        #ad-remaining-time-text {
-            margin-top: 8px;
         }
     </style>
     <script src="./scripts/reconnecting-websocket.js"></script>
@@ -346,10 +330,10 @@
                 <button aria-label="Close"></button>
             </div>
         </div>
-        <div class="window-body">
-            <img src="./images/win98/file-copy.gif" style="max-height: 60px;" />
+        <div class="window-body window-flex-column">
+            <img src="./images/win98/ad-break-file-copy.gif" style="max-height: 60px;" />
             <div id="ad-progress-bar">
-                <div class="progress-indicator segmented">
+                <div class="progress-indicator standard segmented">
                     <div id="ad-progress-indicator-bar" class="progress-indicator-bar" style="width: 0%"></div>
                 </div>
             </div>

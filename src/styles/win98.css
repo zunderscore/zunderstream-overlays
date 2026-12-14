@@ -51,6 +51,14 @@ body {
     height: 16px;
 }
 
+.tool-window .title-bar {
+    padding: 2px 1px 1px 2px;
+}
+
+.tool-window .title-bar-text {
+    font-size: 10px;
+}
+
 .news-bar-blue {
     color: #06f;
 }

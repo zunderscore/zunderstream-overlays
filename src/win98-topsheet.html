@@ -122,6 +122,12 @@
             box-shadow: inset -1px -1px #fff, inset 1px 1px #808080;
         }
 
+        #system-tray-icons {
+            display: flex;
+            flex-direction: row-reverse;
+            gap: 2px;
+        }
+
         #system-tray-clock {
             margin-top: 3px;
             margin-right: 8px;
@@ -269,7 +275,7 @@
         .balloon {
             z-index: 100001;
             position: fixed;
-            max-width: 240px;
+            max-width: 300px;
             background-color: #ffffe9;
             border: #000 solid 1px;
             border-radius: 8px;
@@ -353,9 +359,9 @@
         </div>
         <div id="system-tray">
             <div id="system-tray-icons">
-                <img src="./images/win98/loaf_32x32.png">
-                <img src="./images/win98/bean_32x32.png">
                 <img src="./images/win98/wow_32x32.png">
+                <img src="./images/win98/bean_32x32.png">
+                <img src="./images/win98/loaf_32x32.png">
             </div>
             <div id="system-tray-clock"></div>
         </div>
@@ -428,6 +434,7 @@
 
     <script type="module">
         let streamTitle = "";
+        let raiderList = [];
 
         function updateClock() {
             const date = new Date();
@@ -510,7 +517,7 @@
         }
 
         function closeWindow(windowId) {
-            document.getElementById(windowId).remove();
+            removeElement(windowId);
             removeWindowFromStack(windowId);
         }
 
@@ -521,9 +528,9 @@
             } catch { }
         }
 
-        function showDialupWindow(data) {
-            const title = data?.connName?.length
-                ? data.connName
+        function showDialupWindow(windowData) {
+            const title = windowData?.connName?.length
+                ? windowData.connName
                 : "My Connection";
 
             const fullTitle = `Connecting to ${title}`;
@@ -565,7 +572,7 @@
         }
 
         function showPopup(popupData) {
-            const id = new Date().getTime();
+            const id = uuid();
 
             const top = Math.floor(Math.random() * 320);
             const left = Math.floor(Math.random() * 440);
@@ -651,7 +658,7 @@
             });
 
             setTimeout(() => {
-                document.getElementById(`alert-${id}`).remove();
+                removeElement(`alert-${id}`);
                 closeWindow(id);
             }, (popupData?.duration ?? 5) * 1000);
         }
@@ -730,7 +737,7 @@
                 return;
             }
 
-            const id = new Date().getTime();
+            const id = balloonData.id ?? uuid();
             const bottom = balloonData.bottom != null && balloonData.bottom !== ""
                 ? balloonData.bottom
                 : 32;
@@ -778,7 +785,7 @@
 
             const balloonBody = document.createElement("div");
             balloonBody.classList.add("balloon-body");
-            balloonBody.innerText = balloonData.text;
+            balloonBody.innerHTML = balloonData.text;
 
             balloonElement.appendChild(balloonBody);
 
@@ -786,23 +793,76 @@
 
             if (balloonData.duration != null) {
                 setTimeout(() => {
-                    document.getElementById(id).remove();
+                    removeElement(id);
                 }, balloonData.duration);
             }
 
             return id;
         }
 
-        function updateBalloonText(balloonId, newText) {
+        function updateBalloonBody(balloonId, newText) {
             const balloon = document.getElementById(balloonId);
 
             if (balloon) {
-                balloon.getElementsByClassName("balloon-body")[0].innerText = newText;
+                balloon.getElementsByClassName("balloon-body")[0].innerHTML = newText;
             }
         }
 
-        window.showBalloon = showBalloon;
-        window.updateBalloonText = updateBalloonText;
+        function addTrayIcon(srcUrl, id) {
+            if (id != null) {
+                const existingIcon = document.getElementById(id);
+
+                if (existingIcon) {
+                    existingIcon.src = srcUrl;
+                    return;
+                }
+            }
+
+            const randomId = uuid();
+            const newIcon = document.createElement("img");
+            newIcon.src = srcUrl;
+            newIcon.id = id ?? randomId;
+
+            document.getElementById("system-tray-icons").appendChild(newIcon);
+
+            return newIcon.id;
+        }
+
+        function generateRaiderBalloonBody() {
+            return `Connected to raids from the following channels:<br/><br/>${raiderList.map(r => `<strong>${r}</strong>`).join(`, `)}<br/><br/>Thanks for bringing friends over!`;
+        }
+
+        function showRaiderBalloon() {
+            removeElement("raid-balloon");
+
+            let iconPos = 0;
+            for (const elem of document.getElementById("system-tray-icons").children) {
+                if (elem.id === "dial-up-tray-icon") {
+                    break;
+                }
+
+                iconPos++;
+            }
+
+            showBalloon({
+                id: "raid-balloon",
+                title: "Today's Raiders",
+                text: generateRaiderBalloonBody(),
+                icon: "info",
+                right: 54 + (18 * iconPos),
+                duration: 30_000
+            });
+        }
+
+        function addRaider(raiderName) {
+            if (!raiderList.length) {
+                addTrayIcon("./images/win98/dial_up_32x32.png", "dial-up-tray-icon");
+            }
+
+            raiderList.push(raiderName);
+
+            showRaiderBalloon();
+        }
 
         document.addEventListener("DOMContentLoaded", async () => {
             updateClock();
@@ -852,6 +912,23 @@
 
             zunderstreamEvents.on(zunderstreamWin98BalloonEventName, (data) => {
                 showBalloon(data);
+            });
+
+            zunderstreamEvents.on(refreshRaidersEventName, (data) => {
+                raiderList = data;
+
+                if (!!raiderList.length) {
+                    addTrayIcon("./images/win98/dial_up_32x32.png", "dial-up-tray-icon");
+                    showRaiderBalloon();
+                }
+            });
+
+            zunderstreamEvents.on(addRaiderEventName, (data) => {
+                addRaider(data);
+            });
+
+            zunderstreamEvents.on(showRaidersEventName, () => {
+                showRaiderBalloon();
             });
 
             sendWebsocketEvent("win98:topsheet-loaded");

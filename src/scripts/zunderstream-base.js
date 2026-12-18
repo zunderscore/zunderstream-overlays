@@ -48,6 +48,18 @@ class EventEmitter {
     }
 }
 
+// Shim for default generation
+function uuid() {
+    return uuidv4();
+}
+
+// https://stackoverflow.com/questions/105034/how-do-i-create-a-guid-uuid
+function uuidv4() {
+    return ([1e7] + -1e3 + -4e3 + -8e3 + -1e11).replace(/[018]/g, c =>
+        (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)
+    );
+}
+
 // Alert logic
 var isAlertRunning = false;
 var zunderstreamAlertQueue = [];
@@ -91,6 +103,10 @@ const chatMessageDeletedEventName = "zunderstream:chat-message-deleted";
 const adBreakStartedEventName = "zunderstream:ad-break-started";
 
 const channelGoalUpdatedEventName = "zunderstream:channel-goal-updated";
+
+const refreshRaidersEventName = `zunderstream:refresh-raiders`;
+const addRaiderEventName = `zunderstream:add-raider`;
+const showRaidersEventName = `zunderstream:show-raiders`;
 
 const customAlertEventName = "zunderstream:custom-alert";
 
@@ -167,6 +183,14 @@ function addClassToElement(elementId, className) {
 
 function removeClassFromElement(elementId, className) {
     document.getElementById(elementId).classList.remove(className);
+}
+
+function removeElement(elementId) {
+    const element = document.getElementById(elementId);
+
+    if (element) {
+        element.remove();
+    }
 }
 
 async function getStreamTitle() {

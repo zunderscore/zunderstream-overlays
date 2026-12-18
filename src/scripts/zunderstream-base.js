@@ -100,6 +100,7 @@ const WIN98_EVENT_PREFIX = "zunderstream:win98";
 const zunderstreamWin98SetActiveWindowEventName = `${WIN98_EVENT_PREFIX}:set-active-window`;
 const zunderstreamWin98SetMaximizeButtonStateEventName = `${WIN98_EVENT_PREFIX}:set-maximize-button-state`;
 const zunderstreamWin98PopupEventName = `${WIN98_EVENT_PREFIX}:show-popup`;
+const zunderstreamWin98BalloonEventName = `${WIN98_EVENT_PREFIX}:show-balloon`;
 const zunderstreamWin98ShowDialupWindowEventName = `${WIN98_EVENT_PREFIX}:show-dialup-window`;
 const zunderstreamWin98HideDialupWindowEventName = `${WIN98_EVENT_PREFIX}:hide-dialup-window`;
 const zunderstreamWin98SetDialupTextEventName = `${WIN98_EVENT_PREFIX}:set-dialup-text`;

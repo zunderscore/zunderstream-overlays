@@ -265,6 +265,59 @@
         #goal-progress-bar {
             width: 100%;
         }
+
+        .balloon {
+            z-index: 100001;
+            position: fixed;
+            max-width: 240px;
+            background-color: #ffffe9;
+            border: #000 solid 1px;
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            box-shadow: 2px 2px 2px #0006;
+        }
+
+        .balloon::before,
+        .balloon::after {
+            content: "";
+            display: block;
+            position: absolute;
+            width: 0;
+            height: 0;
+            border-style: solid;
+        }
+
+        .balloon::before {
+            bottom: -17px;
+            right: 12px;
+            border-width: 17px 0px 0px 17px;
+            border-color: #000 transparent transparent transparent;
+        }
+
+        .balloon::after {
+            bottom: -15px;
+            right: 13px;
+            border-width: 15px 0px 0px 15px;
+            border-color: #ffffe9 transparent transparent transparent;
+        }
+
+        .balloon-header {
+            display: flex;
+            flex-direction: row;
+            gap: 8px;
+        }
+
+        .balloon-icon {
+            max-height: 16px;
+        }
+
+        .balloon-title {
+            font-weight: bold;
+        }
     </style>
     <script src="./scripts/reconnecting-websocket.js"></script>
     <script src="./scripts/zunderstream-base.js"></script>
@@ -672,6 +725,85 @@
             }
         }
 
+        function showBalloon(balloonData) {
+            if (balloonData == null) {
+                return;
+            }
+
+            const id = new Date().getTime();
+            const bottom = balloonData.bottom != null && balloonData.bottom !== ""
+                ? balloonData.bottom
+                : 32;
+            const right = balloonData.right != null && balloonData.right !== ""
+                ? balloonData.right
+                : 54;
+            const balloonElement = document.createElement("div");
+            balloonElement.classList.add("balloon");
+            balloonElement.style.bottom = `${bottom}px`;
+            balloonElement.style.right = `${right}px`;
+            balloonElement.id = id;
+
+            if (!!balloonData.icon?.length || !!balloonData.title?.length) {
+                const balloonHeader = document.createElement("div");
+                balloonHeader.classList.add("balloon-header");
+
+                if (!!balloonData.icon?.length) {
+                    let iconFileName = "";
+                    switch (balloonData.icon) {
+                        case "info":
+                        default:
+                            iconFileName = "msg_information_32x32";
+                            break;
+                    }
+
+                    if (!!iconFileName?.length) {
+                        const balloonIcon = document.createElement("img");
+                        balloonIcon.classList.add("balloon-icon");
+                        balloonIcon.src = `./images/win98/${iconFileName}.png`;
+
+                        balloonHeader.appendChild(balloonIcon);
+                    }
+                }
+
+                if (!!balloonData.title?.length) {
+                    const balloonTitle = document.createElement("div");
+                    balloonTitle.classList.add("balloon-title");
+                    balloonTitle.innerText = balloonData.title;
+
+                    balloonHeader.appendChild(balloonTitle);
+                }
+
+                balloonElement.appendChild(balloonHeader);
+            }
+
+            const balloonBody = document.createElement("div");
+            balloonBody.classList.add("balloon-body");
+            balloonBody.innerText = balloonData.text;
+
+            balloonElement.appendChild(balloonBody);
+
+            document.getElementsByTagName("body")[0].appendChild(balloonElement);
+
+            if (balloonData.duration != null) {
+                setTimeout(() => {
+                    document.getElementById(id).remove();
+                }, balloonData.duration);
+            }
+
+            return id;
+        }
+
+        function updateBalloonText(balloonId, newText) {
+            const balloon = document.getElementById(balloonId);
+
+            if (balloon) {
+                balloon.getElementsByClassName("balloon-body")[0].innerText = newText;
+            }
+        }
+
+        window.showBalloon = showBalloon;
+        window.updateBalloonText = updateBalloonText;
+
         document.addEventListener("DOMContentLoaded", async () => {
             updateClock();
             refreshLowerThird(await getStreamTitle());
@@ -716,6 +848,10 @@
             zunderstreamEvents.on(channelGoalUpdatedEventName, (data) => {
                 removeClassFromElement("goal-window", "hidden");
                 updateGoal(data);
+            });
+
+            zunderstreamEvents.on(zunderstreamWin98BalloonEventName, (data) => {
+                showBalloon(data);
             });
 
             sendWebsocketEvent("win98:topsheet-loaded");

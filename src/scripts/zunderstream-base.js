@@ -88,7 +88,10 @@ function runAlertLoop(alertHandler) {
 // WebSocket Events
 const zunderstreamEvents = new EventEmitter();
 
+const chatMessageEventName = "firebot-event-triggered:twitch:chat-message";
+
 const customVariableEventName = "custom-variable";
+
 const zunderstreamPropertyUpdatedEventName = "zunderstream:property-updated";
 
 const zunderstreamTitleUpdatedEventName = "zunderstream:stream-title-updated";
@@ -96,9 +99,6 @@ const zunderstreamTitleUpdatedEventName = "zunderstream:stream-title-updated";
 const zunderstreamTpirConfigUpdatedEventName = "zunderstream:tpir-config-updated";
 const zunderstreamTpirTitleUpdatedEventName = "zunderstream:tpir-title-updated";
 const zunderstreamTpirContestantsUpdatedEventName = "zunderstream:tpir-contestants-updated";
-
-const chatMessageEventName = "zunderstream:chat-message";
-const chatMessageDeletedEventName = "zunderstream:chat-message-deleted";
 
 const adBreakStartedEventName = "zunderstream:ad-break-started";
 
@@ -253,7 +253,9 @@ if (typeof ReconnectingWebSocket != "undefined") {
             }
 
             const eventName = message.name.toLowerCase();
-            if (eventName.startsWith("custom-event:zunderstream:")) {
+            if (eventName === "event-triggered") {
+                zunderstreamEvents.emit(`firebot-event-triggered:${message.data.source.id}:${message.data.event.id}`, message.data);
+            } else if (eventName.startsWith("custom-event:zunderstream:")) {
                 zunderstreamEvents.emit(eventName.substring(13), message.data);
             } else if (eventName === "custom-variable:created" || eventName === "custom-variable:updated") {
                 zunderstreamEvents.emit(`${customVariableEventName}:${message.data.name}`, message.data.value);

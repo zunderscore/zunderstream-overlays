@@ -484,7 +484,7 @@
 
             zunderstreamEvents.on(zunderstreamDosBootEventName, powerOn);
             zunderstreamEvents.on(chatMessageEventName, (event) => {
-                updateFilename(event.sender);
+                updateFilename(event.meta.username);
             });
         });
     </script>
